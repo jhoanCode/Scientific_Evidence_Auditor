@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es"> 
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101713">
+  <meta name="description" content="Plataforma local de auditoría científica con evidencia trazable y revisión humana.">
+  <title>Scientific Evidence Auditor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script defer src="document-reader.js"></script>
+  <script defer src="evidence-data.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Scientific Evidence Auditor, inicio">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span class="brand-name">Scientific<br>Evidence Auditor</span>
+      </a>
+      <div class="workspace-label">ESPACIO DE TRABAJO</div>
+      <button class="workspace-select"><span class="workspace-avatar">L</span><span><b>Laboratorio</b><small>Investigación activa</small></span><span class="chevron">⌄</span></button>
+
+      <div class="nav-label">PRINCIPAL</div>
+      <nav class="main-nav" aria-label="Navegación principal">
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">◫</span>Resumen</button>
+        <button class="nav-item" data-view="analyze"><span class="nav-icon">⌕</span>Analizar artículo</button>
+        <button class="nav-item" data-view="library"><span class="nav-icon">▤</span>Biblioteca <span class="nav-count">05</span></button>
+      </nav>
+
+      <div class="nav-label papers-label">ESTUDIOS EN BIBLIOTECA <span>05</span></div>
+      <nav class="paper-nav" id="paper-nav" aria-label="Estudios"></nav>
+
+      <div class="sidebar-bottom">
+        <div class="privacy-card"><span class="privacy-icon">◈</span><div><b>Procesamiento local</b><p>El texto de tus artículos se procesa en este navegador.</p></div><span class="online-dot"></span></div>
+        <div class="user-profile"><div class="profile-avatar">JR</div><div><b>Investigador</b><small>Cuenta personal</small></div><button class="more-button" aria-label="Más opciones">···</button></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>Espacio de trabajo</span><span class="crumb-sep">/</span><b id="breadcrumb-current">Resumen</b></div>
+        <div class="top-actions"><span class="local-status"><i></i> Modo local</span><button class="icon-button" id="help-button" aria-label="Acerca de Scientific Evidence Auditor">?</button><div class="profile-avatar top-avatar">JR</div></div>
+      </header>
+
+      <section class="view active" id="overview-view">
+        <div class="page-heading">
+          <div><div class="eyebrow"><span class="eyebrow-line"></span>MIÉRCOLES, 9 DE DICIEMBRE</div><h1>Tu investigación,<br><span>con evidencia a la vista.</span></h1><p class="page-subtitle">Revisa afirmaciones y sigue cada resultado hasta su fuente.</p></div>
+          <button class="primary-button" data-go="analyze"><span>＋</span> Analizar un artículo <span class="button-arrow">↗</span></button>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>Estudios disponibles</span><span class="stat-symbol green">▤</span></div><div class="stat-value" id="study-count">05</div><div class="stat-foot"><span class="mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>con fuentes documentadas</span></div></article>
+          <article class="stat-card"><div class="stat-top"><span>Extractos de evidencia</span><span class="stat-symbol amber">⌁</span></div><div class="stat-value" id="evidence-count">—</div><div class="stat-foot"><span class="stat-note">Tablas y figuras publicadas</span></div></article>
+          <article class="stat-card"><div class="stat-top"><span>Revisiones humanas</span><span class="stat-symbol blue">◷</span></div><div class="stat-value" id="review-count">0</div><div class="stat-foot"><span class="stat-note">Tus decisiones en este navegador</span></div></article>
+        </div>
+
+        <div class="section-heading"><div><div class="section-kicker">PUNTO DE PARTIDA</div><h2>Estudios de la biblioteca</h2></div><button class="text-button" data-go="library">Ver biblioteca <span>→</span></button></div>
+        <div class="study-grid" id="study-grid"></div>
+        <div class="bottom-note"><span class="note-icon">✳</span><span><b>Asistencia, no veredicto.</b> Las coincidencias se basan en extractos publicados y requieren validación humana; los datos resumidos no sustituyen los datos individuales.</span><button id="note-dismiss" aria-label="Cerrar nota">×</button></div>
+      </section>
+
+      <section class="view" id="library-view">
+        <div class="page-heading compact-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span>FUENTES TRAZABLES</div><h1>Biblioteca de <span>estudios.</span></h1><p class="page-subtitle">Artículos, extractos y limitaciones de los datos disponibles.</p></div></div>
+        <div class="library-toolbar"><label class="search-box"><span>⌕</span><input id="library-search" type="search" placeholder="Buscar por tema, autor o DOI…"></label><span class="results-count" id="library-results-count"></span></div>
+        <div class="library-list" id="library-list"></div>
+      </section>
+
+      <section class="view" id="analyze-view">
+        <div class="page-heading compact-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span>REVISIÓN ASISTIDA</div><h1>Analizar un <span>artículo.</span></h1><p class="page-subtitle">Rastrea afirmaciones hasta el texto, los datos y las ubicaciones disponibles en tus archivos.</p></div></div>
+        <div class="analysis-layout">
+          <div class="analysis-main">
+            <div class="panel input-panel">
+              <div class="panel-heading"><div><span class="step-number">01</span><div><h2>Añade el artículo y sus fuentes</h2><p>Carga archivos individuales o una carpeta con el artículo, anexos, datos y código.</p></div></div><span class="local-tag"><i></i> PRIVADO</span></div>
+              <div class="file-pickers">
+                <label class="upload-zone" for="file-input"><span class="upload-icon">↑</span><span><b>Seleccionar archivos</b><small>PDF, DOCX, CSV, XLSX, TXT, MD y código</small></span><span class="browse-button">Archivos</span><input id="file-input" type="file" accept=".pdf,.docx,.csv,.tsv,.xlsx,.xls,.txt,.md,.json,.r,.rmd,.py,.ipynb,.m,.do,.sas,.sps,.sql,.js,.ts,.jl,.c,.cpp,.h,.java,.sh,.pl,.xml,.html,.yml,.yaml,.log,.rd,.rda,.license,.description" multiple hidden></label>
+                <label class="folder-zone" for="folder-input"><span>▣</span><b>Seleccionar carpeta completa</b><small>Incluye anexos, tablas y código</small><input id="folder-input" type="file" webkitdirectory directory multiple hidden></label>
+              </div>
+              <div class="file-list" id="file-list" aria-live="polite"></div>
+              <div class="field-label"><label for="article-text">TEXTO DEL ARTÍCULO</label><span id="char-count">0 caracteres</span></div>
+              <textarea id="article-text" placeholder="Pega aquí el resumen, resultados o una afirmación que quieras verificar…"></textarea>
+              <div class="input-footer"><span class="input-hint"><span>✳</span> Compara cada archivo con la biblioteca y entre archivos.</span><div class="input-actions"><button class="secondary-button" id="clear-articles" type="button">Eliminar textos</button><button class="primary-button" id="analyze-button"><span class="button-spark">✳</span> Analizar documentos <span class="button-arrow">→</span></button></div></div>
+              <div class="form-error" id="form-error" role="alert" hidden></div>
+            </div>
+            <div class="panel results-panel" id="results-panel" hidden>
+              <div class="results-header"><div><span class="step-number">02</span><div><h2>Hallazgos para revisar</h2><p id="results-summary">Análisis del texto proporcionado.</p></div></div><button class="secondary-button" id="export-button">↓ Exportar informe</button></div>
+              <section class="analysis-summary" id="analysis-summary" aria-live="polite">
+                <div class="analysis-summary-heading"><div><span class="summary-eyebrow">RESUMEN DEL COTEJO</span><h3 id="summary-title">Resultados del análisis</h3></div><span class="summary-status" id="summary-status">Revisión recomendada</span></div>
+                <div class="summary-metrics">
+                  <div class="summary-metric"><strong id="summary-checked">0</strong><span>Hallazgos evaluados</span></div>
+                  <div class="summary-metric verified-metric"><strong id="summary-verified">0</strong><span>Verificados</span></div>
+                  <div class="summary-metric match-metric"><strong id="summary-matched">0</strong><span>Coincidencias</span></div>
+                  <div class="summary-metric discrepancy-metric"><strong id="summary-discrepancies">0</strong><span>Inconsistencias</span></div>
+                  <div class="summary-metric discrepancy-metric"><strong id="summary-file-discrepancies">0</strong><span>Diferencias entre archivos</span></div>
+                  <div class="summary-metric review-metric"><strong id="summary-no-evidence">0</strong><span>Sin evidencia</span></div>
+                  <div class="summary-metric unverifiable-metric"><strong id="summary-unverifiable">0</strong><span>No verificables</span></div>
+                </div>
+                <p class="summary-recommendation" id="summary-recommendation"></p>
+                <p class="summary-scope">Los cinco estados se asignan por afirmación. «Verificado» solo indica una comprobación aritmética limitada; no certifica el resultado científico.</p>
+              </section>
+              <section class="document-comparison" id="document-comparison" hidden>
+                <div class="comparison-heading"><div><span class="summary-eyebrow">COMPARACIÓN ENTRE ARCHIVOS</span><h3 id="comparison-title">Afirmaciones relacionadas</h3></div><span class="comparison-count" id="comparison-count">0</span></div>
+                <div class="comparison-list" id="comparison-list"></div>
+              </section>
+              <div class="result-filters" id="result-filters"><button class="filter-chip selected" data-filter="all">Todos <span id="filter-all-count">0</span></button><button class="filter-chip" data-filter="verified">Verificados <span id="filter-verified-count">0</span></button><button class="filter-chip" data-filter="match">Coincidencias <span id="filter-match-count">0</span></button><button class="filter-chip" data-filter="inconsistent">Inconsistencias <span id="filter-inconsistent-count">0</span></button><button class="filter-chip" data-filter="no_evidence">Sin evidencia <span id="filter-no-evidence-count">0</span></button><button class="filter-chip" data-filter="not_verifiable">No verificables <span id="filter-not-verifiable-count">0</span></button></div>
+              <div class="claim-list" id="claim-list"></div>
+              <div class="method-note"><span>ⓘ</span><p><b>Cómo leerlo:</b> los estados indican el nivel de evidencia localizado, no la verdad de la afirmación. El cotejo es local, textual y numérico; no evalúa causalidad ni reproduce análisis estadísticos. El código importado se inspecciona, nunca se ejecuta.</p></div>
+            </div>
+          </div>
+          <aside class="analysis-aside">
+            <div class="aside-card process-card"><div class="aside-kicker">FLUJO DE AUDITORÍA</div><div class="process-step"><span>1</span><div><b>Descompone</b><p>Localiza afirmaciones numéricas, referencias, tablas y métodos.</p></div></div><div class="process-step"><span>2</span><div><b>Rastrea</b><p>Busca texto relacionado en artículos, anexos, datos y código cargados.</p></div></div><div class="process-step"><span>3</span><div><b>Contrasta</b><p>Compara cifras y revisa cálculos básicos disponibles.</p></div></div><div class="process-step"><span>4</span><div><b>Revisión humana</b><p>Confirma la fuente original antes de aceptar un hallazgo.</p></div></div></div>
+            <div class="aside-card scope-card"><span class="scope-icon">⌘</span><div class="aside-kicker">LÍMITES DE VERIFICACIÓN</div><p>El código cargado se inspecciona como texto, nunca se ejecuta. Las referencias externas y la evidencia científica requieren confirmación humana.</p><button class="text-button" data-go="library">Explorar fuentes <span>→</span></button></div>
+            <div class="aside-foot"><span>◈</span> Tus textos permanecen en este dispositivo.</div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="study-view">
+        <div class="study-detail" id="study-detail"></div>
+      </section>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <footer class="app-footer"><span>SCIENTIFIC EVIDENCE AUDITOR <span class="footer-dot">●</span> PROTOTIPO DE AUDITORÍA CIENTÍFICA</span><span>Las conclusiones requieren revisión experta.</span></footer>
+    </main>
+  </div>
+  <dialog id="help-dialog"><div class="dialog-content"><button class="dialog-close" id="help-close" aria-label="Cerrar">×</button><span class="dialog-mark">✳</span><div class="eyebrow">TRANSPARENCIA</div><h2>Una herramienta para preguntar mejor.</h2><p>Scientific Evidence Auditor es un prototipo local asistido por reglas: no usa un modelo de IA ni certifica afirmaciones. «Verificado» se limita a cálculos aritméticos directos sobre los datos cargados; las referencias se cotejan solo con la biblioteca local. El código se inspecciona como texto, nunca se ejecuta. Confirma los resultados en las fuentes originales.</p><button class="primary-button" id="help-ok">Entendido</button></div></dialog>
+</body>
+</html>
